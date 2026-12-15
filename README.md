@@ -133,9 +133,10 @@ CONTENT_NOTES.md      review notes on the drafted content
 - **One re-roll per run**, usable on any step. It replaces all four cards with four that weren't just shown.
   - *Open cards:* before confirming.
   - *Blind draw:* only after the reveal. It discards the card just drawn and deals four new face-down cards; that second pick is final. (Re-rolling unseen cards would change nothing the student can see.)
+- *Save as PDF* on the result screen opens the browser's print window with only the card on the page (white background, A4, dated). Students choose "Save as PDF" as the printer; on an iPhone, Share → Save to Files. No library and no network needed.
 - No going back. *Start over* on the result screen needs two presses, so a stray tap can't wipe a card a student is writing from.
 - Keyboard: Tab to move, Enter or Space to pick. With *reduce motion* switched on in the operating system, card flips become fades.
 
 ### Adding features later
 
-The result card is built by `buildResultCard()` in `src/render.js`, separately from the screen around it, so a print or download feature can reuse it. `renderResult()` takes an `extras` list of elements that appear between the card and the *Start over* button: that is where a writing brief or a generated character name would go.
+The result card is built by `buildResultCard()` in `src/render.js`, separately from the screen around it; the *Save as PDF* button prints it through the `@media print` rules in `src/styles.css`. `renderResult()` takes an `extras` list of elements that appear between the card and the *Start over* button: that is where a writing brief or a generated character name would go.

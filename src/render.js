@@ -267,7 +267,8 @@ function flip(tile, ribbonText, stateClass) {
 // ---------- result screen ----------
 
 // The card on its own, so later features (print, download) can reuse it.
-export function buildResultCard(choices) {
+export function buildResultCard(choices, { date = new Date() } = {}) {
+  const drawnOn = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   return h(
     'article',
     { class: 'result-card parchment', 'aria-labelledby': 'result-title' },
@@ -290,6 +291,7 @@ export function buildResultCard(choices) {
         ),
       ),
     ),
+    h('p', { class: 'result-print-note' }, `Drawn with the Fantasy Story Forge · ${drawnOn}`),
   );
 }
 
@@ -298,16 +300,31 @@ export function buildResultCard(choices) {
 export function renderResult(root, { choices, extras = [] }, actions) {
   const card = buildResultCard(choices);
   const startOver = startOverButton(actions.restart);
+  const save = h('button', { class: 'btn btn-primary', type: 'button', 'aria-describedby': 'save-help', onclick: printCard }, 'Save as PDF');
 
   const screen = h(
     'section',
     { class: 'screen screen--result', 'aria-labelledby': 'result-title' },
     card,
     extras,
-    h('div', { class: 'result-actions' }, startOver),
+    h('div', { class: 'result-actions' }, save, startOver),
+    h(
+      'p',
+      { class: 'result-hint', id: 'save-help' },
+      'Opens the print window. Choose "Save as PDF" as the printer. On an iPhone, tap Share, then Save to Files.',
+    ),
   );
 
   mount(root, screen, card.querySelector('#result-title'));
+}
+
+// The browser's own print window does the PDF: no library, works offline.
+// The print stylesheet shows only the card; the title becomes the file name.
+function printCard() {
+  const previousTitle = document.title;
+  document.title = 'My Story Forge card';
+  window.addEventListener('afterprint', () => { document.title = previousTitle; }, { once: true });
+  window.print();
 }
 
 // Two presses needed, so a stray tap doesn't wipe the card a student is writing from.
